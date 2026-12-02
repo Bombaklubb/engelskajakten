@@ -443,20 +443,17 @@ export default function WorldPage({ params }: Props) {
               </div>
             )}
 
-            {gamesOpen && (
+            {/* The games are always shown, so they don't look removed: greyed
+                out and not clickable until today's first chapter is done. */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 { href: "memory",     emoji: "🃏", title: "Memory",        sub: "Para ihop svenska med engelska!",       desc: "Lätt (8 kort) • Medel (14 kort) • Svår (20 kort). Hitta alla par!", gradient: "from-teal-500 via-cyan-500 to-blue-500" },
                 { href: "hangman",    emoji: "❤️", title: "Hänga gubben",  sub: "6 liv – gissa rätt bokstav!",          desc: "Gissa engelska ord bokstav för bokstav. Skolvänlig variant med hjärtan!", gradient: "from-pink-500 via-rose-500 to-red-500" },
                 { href: "tidsattack", emoji: "⏱️", title: "Tidsattack",    sub: "60 sekunder – hur många hinner du?",   desc: "Ord & fraser på engelska. Svara snabbt – snabb som blixten!", gradient: "from-cyan-500 via-blue-500 to-indigo-500" },
                 { href: "samlamynt",  emoji: "🪙", title: "Samla mynt",    sub: "Rätt svar = samla, fel = hinder!",     desc: "Spring och samla mynt genom att välja rätt engelsk översättning.", gradient: "from-yellow-500 via-amber-500 to-orange-500" },
-              ].map((game) => (
-                <Link prefetch={false}
-                  key={game.href}
-                  href={`/world/${stage.id}/spel/${game.href}`}
-                  className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${game.gradient} p-[2px] cursor-pointer group`}
-                >
-                  <div className="relative bg-[#080818]/92 rounded-2xl p-5 h-full backdrop-blur-sm transition-colors group-hover:bg-[#080818]/80">
+              ].map((game) => {
+                const inner = (
+                  <div className={`relative bg-[#080818]/92 rounded-2xl p-5 h-full backdrop-blur-sm transition-colors ${gamesOpen ? "group-hover:bg-[#080818]/80" : ""}`}>
                     <div className="flex items-start gap-3 mb-3">
                       <span className="text-4xl">{game.emoji}</span>
                       <div>
@@ -465,11 +462,32 @@ export default function WorldPage({ params }: Props) {
                       </div>
                     </div>
                     <p className="text-sm text-white/70 leading-snug">{game.desc}</p>
+                    {!gamesOpen && (
+                      <span className="inline-flex items-center gap-1 mt-3 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold text-white">
+                        🔒 Öppnas när du klarat ett kapitel idag
+                      </span>
+                    )}
                   </div>
-                </Link>
-              ))}
+                );
+                return gamesOpen ? (
+                  <Link prefetch={false}
+                    key={game.href}
+                    href={`/world/${stage.id}/spel/${game.href}`}
+                    className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${game.gradient} p-[2px] cursor-pointer group`}
+                  >
+                    {inner}
+                  </Link>
+                ) : (
+                  <div
+                    key={game.href}
+                    aria-disabled="true"
+                    className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${game.gradient} p-[2px] grayscale-[60%] opacity-60 cursor-not-allowed select-none`}
+                  >
+                    {inner}
+                  </div>
+                );
+              })}
             </div>
-            )}
           </div>
         )}
 
